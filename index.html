@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e4d8bf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1511" media="(prefers-color-scheme: dark)">
+<meta name="description" content="検索語の表記ゆれや関連語を広げ、国立国会図書館サーチで文献を探すためのツール。">
+<title>ことばを広げてNDL検索</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500&family=Zen+Antique&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e4d8bf;--card:#f4ecda;--field:#fbf6e9;--ink:#35271a;--sub:#66533c;--line:#bda882;--gold:#8f7034;--ai:#285260;--red:#7d2e27;--btn:#5a3a22;--btnink:#f6eedb;--shadow:0 2px 0 #5a3a2214,0 10px 28px #5a3a221f;color-scheme:light}
+:root[data-theme=dark]{--bg:#1b1511;--card:#27201a;--field:#1f1914;--ink:#eadfc6;--sub:#bcab8d;--line:#5a4a37;--gold:#b8975a;--ai:#9fc2bd;--red:#dc917b;--btn:#d4b87a;--btnink:#231a10;--shadow:0 2px 0 #0006,0 10px 28px #0005;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1511;--card:#27201a;--field:#1f1914;--ink:#eadfc6;--sub:#bcab8d;--line:#5a4a37;--gold:#b8975a;--ai:#9fc2bd;--red:#dc917b;--btn:#d4b87a;--btnink:#231a10;--shadow:0 2px 0 #0006,0 10px 28px #0005;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,var(--card),var(--bg) 70%) var(--bg);color:var(--ink);font:16px/1.8 "Zen Maru Gothic",sans-serif}
+main{width:min(820px,100%);margin:auto;padding:clamp(24px,5vw,48px) 16px calc(36px + env(safe-area-inset-bottom))}
+header{text-align:center;margin-bottom:28px;padding:20px 8px 14px;border-block:4px double var(--gold)}
+h1{font:400 clamp(1.6rem,6vw,2.4rem)/1.4 "Zen Antique",serif;letter-spacing:.06em;margin:0 0 6px;text-wrap:balance}
+h2{font-size:1.1rem;font-weight:400;margin:0 0 14px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--red)}
+p{color:var(--sub);margin:4px 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);outline:1px solid var(--line);outline-offset:-6px;border-radius:3px;padding:clamp(18px,3.5vw,28px);margin:18px 0;box-shadow:var(--shadow)}
+.bar{display:flex;gap:8px}
+input[type=text],input[type=password],input[type=url],select,textarea{width:100%;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:var(--field);color:var(--ink)}
+input[type=checkbox],input[type=radio]{accent-color:var(--red)}
+.bar input{flex:1;border:0;border-bottom:2px solid var(--gold)}
+#q{font:600 1.2rem/1.6 "Zen Old Mincho",serif}
+button{font:inherit;padding:9px 18px;border:1px solid var(--btn);border-radius:2px;background:var(--btn);color:var(--btnink);cursor:pointer}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button.secondary{background:transparent;color:var(--ink);border-color:var(--gold)}
+button:disabled{opacity:.55;cursor:wait}
+label{display:block;margin:9px 0;font-size:.92rem}
+fieldset{border:0;padding:0;margin:0}
+legend{margin-bottom:8px;color:var(--red)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.muted{font-size:.84rem;color:var(--sub)}
+.pill{display:inline-block;padding:0 8px;border:1px solid var(--gold);border-radius:2px;color:var(--sub);font-size:.76rem}
+.mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mode label{border:1px solid var(--line);border-radius:2px;padding:10px;margin:0;cursor:pointer}
+.mode label:has(:checked){border-color:var(--red);background:var(--field);box-shadow:inset 0 0 0 1px var(--red)}
+.mode input{margin-right:6px}
+#status{min-height:1.6em;margin:10px 0;color:var(--sub)}
+ul{list-style:none;padding:0;margin:0}
+li{background:var(--card);border:1px solid var(--line);border-top:3px double var(--red);border-radius:2px;margin:10px 0;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;box-shadow:var(--shadow)}
+li b{font:700 1.2rem/1.6 "Zen Old Mincho",serif;overflow-wrap:anywhere}
+li small{color:var(--sub);font-size:.8rem}
+.links{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:6px}
+a{color:var(--ai);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+details{margin-top:12px}details summary{cursor:pointer;color:var(--ai)}
+.notice{border-left:3px solid var(--gold);padding:8px 12px;background:var(--field);font-size:.87rem}
+[hidden]{display:none!important}
+@media(max-width:540px){.bar{flex-direction:column}.bar button{width:100%}.mode{grid-template-columns:1fr}li{grid-template-columns:1fr}.links{grid-column:1}.row{align-items:stretch}}
+#era{width:100%;accent-color:var(--red)}
+.ticks{display:flex;justify-content:space-between;font-size:.75rem;color:var(--sub)}
+.root,.word{font-family:"Zen Old Mincho",serif;font-weight:700}
+.root{display:inline-block;padding:6px 14px;border:3px double var(--red);font-size:1.2rem}
+.branches{margin-left:18px;border-left:2px solid var(--gold);padding-top:8px}
+.branch{position:relative;padding:6px 0 6px 22px}
+.branch::before{content:"";position:absolute;left:0;top:19px;width:16px;border-top:2px solid var(--gold)}
+.leaves,.trail{display:flex;flex-wrap:wrap;gap:6px}
+.trail{align-items:center;margin-bottom:10px}
+.trail .word:not(:last-child)::after{content:" ›"}
+.word{padding:3px 10px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>ことばを広げてNDL検索</h1>
+<p>表記ゆれや関連語を手がかりに、国立国会図書館の資料を幅広く探すための検索支援ツールです。</p>
+</header>
+
+<section class="panel">
+<h2>1. 調べたい言葉</h2>
+<form class="bar" id="f">
+<input type="text" id="q" placeholder="例：床の間芸術" aria-label="調べたい言葉" maxlength="100" required>
+<button id="submit">言葉を広げる</button>
+</form>
+<label for="era">ことばのタイムスリップ：<b id="eraName">指定なし</b></label>
+<input type="range" id="era" min="0" max="4" value="0" step="1">
+<div class="ticks" aria-hidden="true"><span>指定なし</span><span>明治</span><span>大正</span><span>戦前</span><span>戦後</span></div>
+<p class="muted">時代を選んでから下の「AIに関連語を考えてもらう」を押すと、当時の言い方も提案されます。</p>
+<label><input type="checkbox" id="own"> NDLサーチを国立国会図書館の所蔵に絞る</label>
+</section>
+
+<section class="panel">
+<h2>2. AIの利用方法</h2>
+<div class="mode">
+<label><input type="radio" name="mode" value="external" checked> 外部のAIを開く <span class="muted">（APIキー不要）</span></label>
+<label><input type="radio" name="mode" value="api"> APIで直接連携 <span class="muted">（自分のキーを使用）</span></label>
+</div>
+<div id="externalBox">
+<label for="externalProvider">利用するAI</label>
+<select id="externalProvider">
+<option value="chatgpt">ChatGPT</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="copilot">Microsoft Copilot</option><option value="perplexity">Perplexity</option>
+</select>
+<p class="muted">入力した言葉から指示文を作成し、コピーして選んだAIを開きます。AIの回答を下の欄に貼り付けてください。</p>
+<label for="aiResult">AIからの回答</label>
+<textarea id="aiResult" rows="5" placeholder='AIの回答をここに貼り付けてください。JSON形式の回答がおすすめです。'></textarea>
+<button type="button" id="import">回答を候補に追加</button>
+</div>
+<div id="apiBox" hidden>
+<label for="apiProvider">APIプロバイダー</label>
+<select id="apiProvider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic (Claude)</option><option value="gemini">Google (Gemini)</option><option value="compatible">OpenAI互換API（カスタム）</option></select>
+<div id="modelWrap"><label for="model">モデル名</label><input id="model" type="text" value="gpt-4.1-mini" autocomplete="off"></div>
+<div id="keyWrap"><label for="apiKey">APIキー（このタブを閉じると破棄）</label><input id="apiKey" type="password" placeholder="APIキーを入力" autocomplete="off"></div>
+<div id="endpointWrap" hidden><label for="endpoint">APIエンドポイント</label><input id="endpoint" type="url" placeholder="https://example.com/v1/chat/completions"></div>
+<p class="notice">APIキーはこのページのメモリ上だけで扱い、保存しません。入力した検索語とAPIキーは選択したAI事業者へブラウザから直接送信されます。公開サイトの運営者には送信しません。API利用料は各事業者の料金体系に従います。</p>
+</div>
+<div class="row" style="margin-top:12px">
+<button type="button" id="aiButton">AIに関連語を考えてもらう</button>
+<button type="button" class="secondary" id="promptCopy">指示文をコピー</button>
+</div>
+</section>
+
+<section class="panel">
+<div class="row"><h2 style="margin:0">3. 検索語の候補</h2><button type="button" class="secondary" id="copy" hidden>検索語をまとめてコピー</button></div>
+<p id="status" role="status" aria-live="polite">言葉を入力して「言葉を広げる」を押してください。</p>
+<ul id="list"></ul>
+</section>
+<section class="panel">
+<h2>ことばの系図</h2>
+<p class="muted">言葉を押すと、そこからさらに枝を広げます。</p>
+<div id="trail" class="trail"></div>
+<div id="tree"></div>
+</section>
+<section class="panel">
+<h2>このツールについて</h2>
+<p class="muted">このツールは検索語の候補を提示するもので、NDLの所蔵や資料の存在を保証するものではありません。候補語の妥当性や検索結果は、利用者自身で確認してください。</p>
+<p class="muted">検索語・候補語はこのページ内でのみ扱い、当サイトのサーバーには保存しません。外部AIを利用する場合は、各サービスの利用条件・プライバシーポリシーも確認してください。</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const tails={"芸術":["美術","藝術","装飾","工芸"],"美術":["芸術","工芸","装飾"],"工芸":["美術","工藝"],"装飾":["飾り","意匠"],"文化":["文化史","生活文化"],"歴史":["史","沿革"],"建築":["建造物","意匠"],"研究":["考察","論考"],"デザイン":["意匠","設計"]};
+const stems={"床の間":["床間","床飾り","座敷飾り"],"床間":["床の間","床飾り"],"茶の湯":["茶道"],"生け花":["いけばな","華道","挿花"],"浮世絵":["錦絵"],"庭園":["造園","庭"]};
+let terms=[],run=0,apiKeyMemory="";
+function variants(q){
+ const m=new Map([[q,"入力した言葉"]]),add=(t,w)=>{t=t.trim();if(t&&!m.has(t))m.set(t,w)};
+ const tail=Object.keys(tails).find(k=>q.endsWith(k)&&q.length>k.length);
+ if(tail){const s=q.slice(0,-tail.length).replace(/の$/,""),forms=[s,...(stems[s]||[])];
+  forms.slice(0,2).forEach(x=>{add(x+tail,"表記ゆれ");add(x+"の"+tail,"表記ゆれ")});
+  tails[tail].forEach(t=>add(s+"の"+t,"言い換え"));forms.forEach((x,i)=>add(x,i?"関連語":"主題だけ"));
+ }else{(stems[q]||[]).forEach(t=>add(t,"関連語"));if(q.includes("の"))add(q.replace(/の/g," "),"語を分ける")}
+ const pairs="芸藝 学學 図圖 会會 国國 画畫 絵繪 体體 旧舊 装裝 歴歷 仏佛 宝寶 伝傳 写寫 声聲 礼禮 楽樂 戦戰 県縣 沢澤 桜櫻 斎齋 辺邊 鉄鐵 広廣 竜龍 万萬 与與 医醫 円圓".split(" ").map(p=>[...p]);
+ const swap=(x,n)=>[...x].map(c=>{const p=pairs.find(p=>p[n]===c);return p?p[1-n]:c}).join("");
+ [...m.keys()].slice(0,5).forEach(x=>{add(swap(x,0),"旧字体");add(swap(x,1),"新字体")});
+ for(const g of ["島嶋嶌","崎﨑","高髙","峰峯","富冨","辺邊邉","斎齋齊"]){const c=[...g].find(c=>q.includes(c));if(c)[...g].forEach(v=>add(q.split(c).join(v),"異体字"))}
+ const out=[...m].map(([t,why])=>({t,why})),old=out.filter(x=>x.why==="旧字体"),rest=out.filter(x=>x.why!=="旧字体");
+ const at=rest.findIndex(x=>x.why==="関連語");
+ rest.splice(at<0?rest.length:at,0,...old);
+ return rest;
+}
+function link(text,href){const a=document.createElement("a");a.textContent=text;a.href=href;a.target="_blank";a.rel="noopener noreferrer";return a}
+function draw(){
+ $("list").replaceChildren(...terms.map(({t,why})=>{const li=document.createElement("li"),b=document.createElement("b"),s=document.createElement("small"),k=encodeURIComponent(t);
+  b.textContent=t;s.textContent=why;const links=document.createElement("div");links.className="links";
+  links.append(link("NDLサーチ","https://ndlsearch.ndl.go.jp/search?cs=bib&from=0&size=20&keyword="+k+($("own").checked?"&f-ht=ndl":"")),link("デジタルコレクション","https://dl.ndl.go.jp/search/searchResult?keyword="+k));
+  li.append(b,s,links);return li}));
+ $("copy").hidden=!terms.length;
+ drawTree();
+}
+let trail=[];
+function el(tag,cls,text){const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e}
+function grow(t){$("q").value=t;$("f").requestSubmit()}
+function leaf(t){const b=el("button","secondary word",t);b.type="button";b.onclick=()=>grow(t);return b}
+function drawTree(){
+ if(!terms.length)return;
+ const root=terms[0].t,i=trail.indexOf(root);
+ if(i<0)trail.push(root);else trail.length=i+1;
+ $("trail").replaceChildren(...(trail.length>1?trail.map(leaf):[]));
+ const groups={};
+ terms.slice(1).forEach(x=>(groups[x.why.replace(/^AI提案：/,"")]??=[]).push(x.t));
+ const branches=el("div","branches");
+ for(const [why,list] of Object.entries(groups)){const g=el("div","branch"),w=el("div","leaves");w.append(...list.map(leaf));g.append(el("span","muted",why),w);branches.append(g)}
+ $("tree").replaceChildren(el("div","root",root),branches);
+}
+const eras=["指定なし","明治","大正","昭和戦前","昭和戦後"];
+function promptFor(q){const e=+$("era").value;return (e?`特に${eras[e]}期の資料で使われた可能性のある呼び方や旧字体を優先し、該当する候補の関係欄は「${eras[e]}の語」としてください。不確かな語は含めないでください。\n`:"")+`国立国会図書館の蔵書検索で使う日本語の関連検索語を最大15個提案してください。\\n同義語、表記ゆれ、旧字体・異体字、歴史的な呼び方、上位語・下位語、関連概念を区別して挙げてください。実際の書名・論文名・目録で使われそうな短い語を優先してください。元の語と意味が大きく離れる語や、根拠のない造語は避けてください。\\n対象語：「${q.slice(0,100)}」\\n次のJSON配列だけを返してください（説明文やMarkdownの囲みは不要）。\\n[{"t":"候補語","why":"関係（10字以内）"}]`}
+function providerUrl(){return {chatgpt:"https://chatgpt.com/",claude:"https://claude.ai/new",gemini:"https://gemini.google.com/app",copilot:"https://copilot.microsoft.com/",perplexity:"https://www.perplexity.ai/"}[$("externalProvider").value]}
+function mode(){return document.querySelector('input[name=mode]:checked').value}
+function updateMode(){const ext=mode()==="external";$("externalBox").hidden=!ext;$("apiBox").hidden=ext}
+document.querySelectorAll('input[name=mode]').forEach(x=>x.addEventListener("change",updateMode));
+function updateProvider(){const p=$("apiProvider").value;$("model").value=({openai:"gpt-4.1-mini",anthropic:"claude-3-5-haiku-latest",gemini:"gemini-2.5-flash",compatible:$("model").value})[p];$("endpointWrap").hidden=p!=="compatible"}
+$("apiProvider").addEventListener("change",updateProvider);
+$("f").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;terms=variants(q);draw();$("status").textContent="基本の候補を"+terms.length+"語表示しています。AIでも候補を追加できます。";$("aiResult").value=""};
+async function callApi(q){
+ const p=$("apiProvider").value,key=$("apiKey").value.trim(),model=$("model").value.trim(),prompt=promptFor(q);
+ if(!key)throw Error("APIキーを入力してください。");
+ let url,headers={"Content-Type":"application/json"},body;
+ if(p==="openai"){url="https://api.openai.com/v1/chat/completions";headers.Authorization="Bearer "+key;headers["dangerouslyAllowBrowser"]="true";body={model,messages:[{role:"user",content:prompt}],temperature:.4}}
+ else if(p==="anthropic"){url="https://api.anthropic.com/v1/messages";headers["x-api-key"]=key;headers["anthropic-version"]="2023-06-01";headers["anthropic-dangerous-direct-browser-access"]="true";body={model,max_tokens:1200,messages:[{role:"user",content:prompt}]}}
+ else if(p==="gemini"){url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;body={contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.4}}}
+ else{url=$("endpoint").value.trim();if(!url)throw Error("APIエンドポイントを入力してください。");headers.Authorization="Bearer "+key;body={model,messages:[{role:"user",content:prompt}],temperature:.4}}
+ const res=await fetch(url,{method:"POST",headers,body:JSON.stringify(body)});if(!res.ok)throw Error("APIエラー（"+res.status+"）。キー・モデル・利用設定を確認してください。");
+ const data=await res.json();let content=p==="anthropic"?(data.content||[]).map(x=>x.text||"").join(""):p==="gemini"?(data.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join(""):data.choices?.[0]?.message?.content||"";
+ return parseTerms(content);
+}
+function parseTerms(raw){
+ let s=raw.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+ const a=s.indexOf("["),b=s.lastIndexOf("]");if(a<0||b<a)throw Error("JSON配列として回答を読み取れませんでした。");
+ const data=JSON.parse(s.slice(a,b+1));if(!Array.isArray(data))throw Error("回答形式が正しくありません。");
+ return data.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,20).map(x=>({t:x.t.trim(),why:String(x.why||"AI提案").slice(0,30)}));
+}
+function merge(items){let n=0;for(const x of items){if(!terms.some(y=>y.t===x.t)){terms.push({t:x.t,why:"AI提案："+x.why});n++}}draw();$("status").textContent=n+"語を追加しました（全"+terms.length+"語）。"}
+$("aiButton").onclick=async()=>{
+ const q=$("q").value.trim();if(!q){$("status").textContent="先に調べたい言葉を入力してください。";return}
+ const id=++run,btn=$("aiButton");btn.disabled=true;
+ try{
+  if(mode()==="external"){const prompt=promptFor(q);await navigator.clipboard.writeText(prompt);window.open(providerUrl(),"_blank","noopener");$("status").textContent="指示文をコピーしてAIを開きました。回答を下の欄に貼り付けてください。"}
+  else{ $("status").textContent="AIに問い合わせています…";const items=await callApi(q);if(id===run)merge(items)}
+ }catch(err){$("status").textContent=err.message||"処理できませんでした。"}
+ finally{btn.disabled=false}
+};
+$("promptCopy").onclick=async()=>{const q=$("q").value.trim();if(!q){$("status").textContent="先に調べたい言葉を入力してください。";return}try{await navigator.clipboard.writeText(promptFor(q));$("status").textContent="AIへの指示文をコピーしました。"}catch(e){$("status").textContent="コピーできませんでした。"}};
+$("import").onclick=()=>{try{merge(parseTerms($("aiResult").value))}catch(e){$("status").textContent="回答を読み取れません。JSON形式の回答を貼り付けてください。"}};
+$("own").onchange=draw;
+$("era").oninput=()=>$("eraName").textContent=eras[$("era").value];
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(terms.map(x=>x.t).join("\n"));$("status").textContent="検索語をコピーしました。"}catch(e){$("status").textContent="コピーできませんでした。"}};
+window.addEventListener("pagehide",()=>{apiKeyMemory="";$("apiKey").value=""});
+updateMode();$("f").requestSubmit();
+</script>
+</body></html>
