@@ -200,7 +200,8 @@ async function callApi(q){
  return parseTerms(content);
 }
 function parseTerms(raw){
- let s=raw.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+ const clean=raw.replace(/&(amp;)?(#x20|#32|#xa0|#160|nbsp);|\u00a0/gi," ").replace(/\\+[ \t]*$/gm,"").replace(/\\([\[\]_*])/g,"$1");
+ let s=clean.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
  const a=s.indexOf("["),b=s.lastIndexOf("]");if(a<0||b<a)throw Error("JSON配列として回答を読み取れませんでした。");
  const data=JSON.parse(s.slice(a,b+1));if(!Array.isArray(data))throw Error("回答形式が正しくありません。");
  return data.filter(x=>x&&typeof x.t==="string"&&x.t.trim()).slice(0,20).map(x=>({t:x.t.trim(),why:String(x.why||"AI提案").slice(0,30)}));
